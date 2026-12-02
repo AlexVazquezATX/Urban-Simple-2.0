@@ -16,6 +16,7 @@ export function Hero() {
           alt="Urban Simple team in front of headquarters"
           fill
           priority
+          quality={55}
           sizes="100vw"
           className="object-cover object-center opacity-60"
         />
@@ -31,7 +32,8 @@ export function Hero() {
           transition={{ duration: 0.6, ease: 'easeOut' }}
           className="flex flex-col"
         >
-          <Link href="/" className="mb-10 inline-flex items-center gap-2">
+          {/* prefetch off: ad visitors should not download the home page in the background */}
+          <Link href="/" prefetch={false} className="mb-10 inline-flex items-center gap-2">
             <Image
               src="/images/Urban Simple Logos/Urban Simple Logo.png"
               alt="Urban Simple"
