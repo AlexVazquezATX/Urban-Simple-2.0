@@ -20,6 +20,10 @@ const splineSansMono = Spline_Sans_Mono({
   weight: ["400", "500", "600"],
   subsets: ["latin"],
   display: "swap",
+  // Used for small labels, mostly inside the app. Not preloading it keeps it
+  // out of the first download on the ad landing page; it still loads wherever
+  // it is used.
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     turbopackUseSystemTlsCerts: true,
   },
   images: {
+    // 55 is used for the darkened hero background on /walkthrough.
+    qualities: [55, 75],
     remotePatterns: [
       {
         protocol: 'https',

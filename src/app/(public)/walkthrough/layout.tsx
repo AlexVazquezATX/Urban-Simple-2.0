@@ -1,8 +1,23 @@
 import Script from 'next/script'
+import { preconnect } from 'react-dom'
 import type { Metadata } from 'next'
 
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID
+
+// Standard Meta Pixel base code, wrapped so it can only ever run once per page.
+const META_PIXEL_BOOTSTRAP = META_PIXEL_ID
+  ? `if(!window.fbq){!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');}`
+  : null
 
 export const metadata: Metadata = {
   title: 'Commercial Cleaning for Austin Restaurants and Hotels | Urban Simple',
@@ -33,27 +48,26 @@ export default function WalkthroughLayout({
 }: {
   children: React.ReactNode
 }) {
+  // The PageView beacon goes to www.facebook.com; open that connection early.
+  if (META_PIXEL_ID) preconnect('https://www.facebook.com')
+
   return (
     <>
-      {META_PIXEL_ID && (
+      {META_PIXEL_BOOTSTRAP && (
         <>
+          {/* Ad visitors land here cold, and Meta only counts a landing page
+              view once the pixel has loaded and fired. A plain inline script
+              runs as soon as the HTML arrives, so the pixel no longer waits
+              for the page's own JavaScript to download and hydrate first. */}
+          <script dangerouslySetInnerHTML={{ __html: META_PIXEL_BOOTSTRAP }} />
+          {/* Inline scripts do not run on in-app navigation (for example
+              home page to /walkthrough), so keep the post-hydration loader
+              as a fallback. The window.fbq guard makes it a no-op when the
+              inline script above already ran. */}
           <Script
             id="meta-pixel"
             strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                !function(f,b,e,v,n,t,s)
-                {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                n.queue=[];t=b.createElement(e);t.async=!0;
-                t.src=v;s=b.getElementsByTagName(e)[0];
-                s.parentNode.insertBefore(t,s)}(window, document,'script',
-                'https://connect.facebook.net/en_US/fbevents.js');
-                fbq('init', '${META_PIXEL_ID}');
-                fbq('track', 'PageView');
-              `,
-            }}
+            dangerouslySetInnerHTML={{ __html: META_PIXEL_BOOTSTRAP }}
           />
           <noscript>
             {/* eslint-disable-next-line @next/next/no-img-element */}
